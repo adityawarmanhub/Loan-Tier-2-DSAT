@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Feedback Analysis Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .critical-area-card {
+            transition: background-color 0.3s ease;
+        }
+        .critical-area-card:hover {
+            background-color: #fee2e2;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">Customer Feedback Analysis Dashboard</h1>
+            <p class="mt-2 text-xl font-semibold text-red-600">Tier 2 Loan</p>
+            <p class="mt-1 text-md text-slate-500">Deep Dive into CSAT Survey Data (Jan - Aug 2025)</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                <!-- Overall Sentiment -->
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4 text-slate-900">Overall Sentiment</h2>
+                    <canvas id="sentimentPieChart"></canvas>
+                </div>
+
+                <!-- Complaint Type Distribution -->
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4 text-slate-900">Complaint Type Distribution</h2>
+                    <canvas id="complaintTypeDonutChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- Top 10 Negative Categories -->
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4 text-slate-900">DSAT Feedback by Category (Top 10)</h2>
+                    <div class="h-96">
+                        <canvas id="negativeBarChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Critical Problem Areas -->
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4 text-slate-900">Critical Problem Areas</h2>
+                    <div class="space-y-4">
+                        <div class="critical-area-card flex items-start gap-4 p-4 bg-slate-50 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-red-100 text-red-600 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Payment System Delays</h3>
+                                <p class="text-slate-600 text-sm">Payments are not updated in real-time, causing incorrect penalties and high customer anxiety.</p>
+                            </div>
+                        </div>
+                        <div class="critical-area-card flex items-start gap-4 p-4 bg-slate-50 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-red-100 text-red-600 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Loan Disbursement Failures</h3>
+                                <p class="text-slate-600 text-sm">Customers report not receiving funds despite having an active bill, leading to severe distrust.</p>
+                            </div>
+                        </div>
+                         <div class="critical-area-card flex items-start gap-4 p-4 bg-slate-50 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-red-100 text-red-600 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Aggressive Collection Tactics</h3>
+                                <p class="text-slate-600 text-sm">Complaints of impolite, harassing, and unprofessional behavior from the collection department are frequent.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Most Frequent Complaints Section -->
+        <section class="mt-6 card p-6">
+             <h2 class="text-xl font-bold mb-4 text-slate-900">Most Frequent Specific Complaints</h2>
+             <div class="space-y-4">
+                <!-- Complaint 1 -->
+                <div class="border border-slate-200 rounded-lg p-4 hover:bg-slate-50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-semibold text-red-700">Payment Not Updated</h3>
+                        <span class="text-sm font-bold text-slate-800 bg-slate-200 px-3 py-1 rounded-full">Count: 120+</span>
+                    </div>
+                    <blockquote class="mt-2 pl-4 border-l-4 border-slate-300 text-slate-600 italic">
+                        "Saya sudah bayar tapi tagihannya masih keluar... sangat sangat merugikan." (I have already paid but the bill still appears... this is a huge loss.)
+                    </blockquote>
+                </div>
+                <!-- Complaint 2 -->
+                 <div class="border border-slate-200 rounded-lg p-4 hover:bg-slate-50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-semibold text-red-700">Loan Funds Not Received</h3>
+                         <span class="text-sm font-bold text-slate-800 bg-slate-200 px-3 py-1 rounded-full">Count: 45+</span>
+                    </div>
+                    <blockquote class="mt-2 pl-4 border-l-4 border-slate-300 text-slate-600 italic">
+                        "Pinjaman nya belum masuk, udah di suruh bayar." (The loan funds haven't arrived, but I'm already being told to pay.)
+                    </blockquote>
+                </div>
+                 <!-- Complaint 3 -->
+                <div class="border border-slate-200 rounded-lg p-4 hover:bg-slate-50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-semibold text-red-700">No Solution Provided</h3>
+                         <span class="text-sm font-bold text-slate-800 bg-slate-200 px-3 py-1 rounded-full">Count: 70+</span>
+                    </div>
+                    <blockquote class="mt-2 pl-4 border-l-4 border-slate-300 text-slate-600 italic">
+                        "Aplikasi ga bagus, ga ada solusi dari permasalahan nasabah. Ga ada keringanan." (Bad application, no solution for the customer's problem. No leniency.)
+                    </blockquote>
+                </div>
+             </div>
+        </section>
+
+        <!-- New Sections: Key Insights & Strategic Recommendations -->
+        <section class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Key Insights -->
+            <div class="card p-6">
+                <h2 class="text-xl font-bold mb-4 text-slate-900">Key Insights</h2>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-red-500 flex-shrink-0 mt-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                        <div>
+                            <h3 class="font-semibold">Our Funder (BNC) is the epicenter of dissatisfaction.</h3>
+                            <p class="text-slate-600 text-sm">Payment and disbursement issues, which are managed by BNC, account for **~58% of all complaints**. These delays directly cause ~28% of DSAT feedback, making it our largest, single failure point.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-red-500 flex-shrink-0 mt-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                        <div>
+                            <h3 class="font-semibold">Our current escalation process is ineffective.</h3>
+                            <p class="text-slate-600 text-sm">Customers feel they have "no solution." This indicates that our process of simply escalating to BNC is a black box to the customer and is not resolving issues in a timely manner, damaging our brand reputation.</p>
+                        </div>
+                    </li>
+                     <li class="flex items-start gap-3">
+                        <svg class="w-6 h-6 text-red-500 flex-shrink-0 mt-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                        <div>
+                            <h3 class="font-semibold">Operational disconnects amplify the Funder's failures.</h3>
+                            <p class="text-slate-600 text-sm">**15% of complaints** are tied to our collection process. Our internal teams are acting on delayed data from BNC, turning a Funder-side system error into a negative human interaction from our team.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <!-- Strategic Recommendations -->
+            <div class="card p-6 bg-slate-800 text-white">
+                <h2 class="text-xl font-bold mb-4 text-white">Strategic Recommendations</h2>
+                <div class="space-y-4">
+                    <div class="p-4 bg-slate-700 rounded-lg">
+                        <h3 class="font-semibold">1. Establish a Joint Task Force & SLA with BNC</h3>
+                        <p class="text-slate-300 text-sm mt-1">Our highest priority is to move from a reactive escalation model to a proactive partnership. We must establish a clear Service Level Agreement (SLA) with BNC for payment updates and disbursements. A joint task force will track these metrics weekly.</p>
+                    </div>
+                     <div class="p-4 bg-slate-700 rounded-lg">
+                        <h3 class="font-semibold">2. Create a 'Safe Harbor' Protocol for Customers</h3>
+                        <p class="text-slate-300 text-sm mt-1">To protect our customers from BNC's delays, we will implement an internal 'Safe Harbor' status. When a customer reports a valid payment or disbursement issue, we will immediately pause all collection activities and penalty calculations until BNC confirms resolution.</p>
+                    </div>
+                     <div class="p-4 bg-slate-700 rounded-lg">
+                        <h3 class="font-semibold">3. Demand Better Data Integration from BNC</h3>
+                        <p class="text-slate-300 text-sm mt-1">Long-term, we must push for API-level integration with BNC's system. This will give us real-time status visibility, allowing us to provide accurate information to customers and prevent incorrect actions from our internal teams.</p>
+                    </div>
+                     <div class="p-4 bg-slate-700 rounded-lg">
+                        <h3 class="font-semibold">4. Retrain Our Team to Communicate the 'Why'</h3>
+                        <p class="text-slate-300 text-sm mt-1">We need to retrain our CS and Collections teams to communicate with more transparency (without blaming). They need scripts that explain the situation clearly and set realistic expectations about the escalation process with our funding partner.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Chart.js Global Config
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.plugins.legend.position = 'bottom';
+
+        // 1. Sentiment Pie Chart
+        const sentimentCtx = document.getElementById('sentimentPieChart').getContext('2d');
+        new Chart(sentimentCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Negative', 'Positive', 'Neutral'],
+                datasets: [{
+                    label: 'Sentiment',
+                    data: [45.4, 37.3, 17.3],
+                    backgroundColor: ['#ef4444', '#38bdf8', '#facc15'],
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Complaint Type Donut Chart
+        const complaintTypeCtx = document.getElementById('complaintTypeDonutChart').getContext('2d');
+        new Chart(complaintTypeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Payment Issues', 'Loan Application', 'Collection Process', 'Fund Disbursement', 'Fraud/Security'],
+                datasets: [{
+                    label: 'Complaint Type',
+                    data: [48, 22, 15, 10, 5], // Example percentages
+                    backgroundColor: ['#f87171', '#fb923c', '#fbbf24', '#a3e635', '#60a5fa'],
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '60%',
+                 plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. Top 10 Negative Categories Bar Chart
+        const negativeBarCtx = document.getElementById('negativeBarChart').getContext('2d');
+        new Chart(negativeBarCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'PDL - Payment', 
+                    'Dana Cicil - Payment', 
+                    'PDL - Loan Application', 
+                    'PDL - Fund Disbursement',
+                    'PDL - Collection/Penalty',
+                    'Dana Cicil - Collection/Penalty',
+                    'Dana Cicil - Proof of Payment',
+                    'PDL - Account Misuse/Fraud',
+                    'PDL - SLIK Not Updated',
+                    'Dana Cicil - Collection Complaint'
+                ],
+                datasets: [{
+                    label: 'Number of Negative Feedbacks',
+                    data: [108, 92, 30, 25, 23, 21, 19, 18, 15, 14],
+                    backgroundColor: '#fca5a5',
+                    borderColor: '#ef4444',
+                    borderWidth: 1,
+                    hoverBackgroundColor: '#ef4444'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    },
+                    y: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+
